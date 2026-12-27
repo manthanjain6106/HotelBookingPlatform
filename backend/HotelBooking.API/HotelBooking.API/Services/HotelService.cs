@@ -89,5 +89,12 @@ namespace HotelBooking.API.Services
 
             return true;
         }
+
+        public async Task<List<Hotel>> SearchHotelByCityAsync(string city)
+        {
+            return await _context.Hotels
+                .Where(h => h.City.ToLower() == city.ToLower() && h.IsActive)
+                .ToListAsync();
+        }
     }
 }

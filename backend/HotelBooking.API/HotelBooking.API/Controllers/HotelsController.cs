@@ -12,10 +12,14 @@ namespace HotelBooking.API.Controllers
     public class HotelsController : ControllerBase
     {   
             private readonly IHotelService _hotelService;
+            private readonly IRoomService _roomService;
 
-            public HotelsController(IHotelService hotelService)
+            public HotelsController(
+                IHotelService hotelService,
+                IRoomService roomService )
             {
                 _hotelService = hotelService;
+            _roomService = roomService;
             }
 
             [HttpPost]
@@ -35,6 +39,25 @@ namespace HotelBooking.API.Controllers
 
             return Ok(hotels);
         }
+
+        [HttpGet("search")]
+        public async Task<IActionResult> SearchHotelByCity(
+            [FromQuery] string city)
+        {
+            if (string.IsNullOrWhiteSpace(city))
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "City is required!"
+                });
+            }
+
+            var hotels = await _hotelService.SearchHotelByCityAsync(city);
+
+            return Ok(hotels);
+        }
+
 
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetHotelById(int id)
@@ -87,6 +110,25 @@ namespace HotelBooking.API.Controllers
             }
 
             return NoContent();
+        }
+
+        [HttpGet("{hotelId:int}/rooms")]
+        public async Task<IActionResult> GetRoomsByHotelId(int hotelId)
+        {
+            var hotel = await _hotelService.GetHotelByIdAsync(hotelId);
+
+            if(hotel == null)
+            {
+                return NotFound(new
+                {
+                    success = false,
+                    message = "Hotel not found!"
+                });
+            }
+
+            var rooms = await _roomService.GetRoomByHotelIdAsync(hotelId);
+
+            return Ok(rooms);
         }
     }
 }

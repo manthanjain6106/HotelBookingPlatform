@@ -10,6 +10,7 @@ namespace HotelBooking.API.Interfaces
         Task<Hotel?> GetHotelByIdAsync(int id);
         Task<bool> UpdateHotelAsync(int id, UpdateHotelDto hotelDto);
         Task<bool> DeleteHotelAsync(int id);
+        Task<List<Hotel>> SearchHotelByCityAsync(string city);
 
     }
 }
